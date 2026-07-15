@@ -1,0 +1,131 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+---
+
+<BaseLayout
+  title="Sobre a TOTH | TOTH Soluções Ambientais"
+  description="Conheça a TOTH Soluções Ambientais, consultoria ambiental atuante em Itaboraí-RJ com compromisso técnico e ético em cada projeto."
+  path="/sobre"
+>
+  <section class="section hero-simple">
+    <div class="container">
+      <p class="eyebrow">Sobre a TOTH</p>
+      <h1>Experiência técnica a serviço do seu empreendimento</h1>
+      <p class="lead">
+        A TOTH Soluções Ambientais atua em Itaboraí-RJ oferecendo experiência profissional para
+        atender às demandas ambientais de condomínios, indústrias e empresas em geral, unindo
+        rigor técnico e compromisso ético em cada etapa do processo.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container values-grid">
+      <div class="value-card">
+        <div class="value-icon"><Icon name="shield" size={22} /></div>
+        <h3>Compromisso técnico</h3>
+        <p>Estudos e laudos elaborados com rigor técnico, atendendo integralmente às exigências dos órgãos ambientais.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><Icon name="check" size={22} /></div>
+        <h3>Compromisso ético</h3>
+        <p>Transparência e responsabilidade em cada relação com clientes, comunidades e órgãos reguladores.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><Icon name="leaf" size={22} /></div>
+        <h3>Visão ambiental</h3>
+        <p>Soluções que equilibram a viabilidade do empreendimento com a responsabilidade socioambiental.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-body">
+      <h2>Como trabalhamos</h2>
+      <p>
+        Cada empreendimento tem exigências ambientais próprias, de acordo com seu porte, atividade
+        e localização. A TOTH acompanha o cliente desde o diagnóstico inicial — identificando quais
+        estudos e licenças são necessários — até a conclusão do processo junto aos órgãos
+        competentes, garantindo segurança jurídica e técnica em cada etapa.
+      </p>
+      <p>
+        Também oferecemos suporte contínuo após a emissão da licença, por meio de assessoria
+        ambiental, para que o empreendimento se mantenha em conformidade ao longo do tempo.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-simple {
+    padding-top: 64px;
+    padding-bottom: 56px;
+  }
+
+  .hero-simple h1 {
+    font-size: clamp(26px, 4vw, 38px);
+    max-width: 680px;
+    margin-bottom: 18px;
+  }
+
+  .lead {
+    font-size: 16px;
+    max-width: 640px;
+  }
+
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .value-card {
+    background: #ffffff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 28px;
+  }
+
+  .value-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--color-green-100);
+    color: var(--color-green-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .value-card h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .value-card p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .about-body {
+    max-width: 720px;
+  }
+
+  .about-body h2 {
+    font-size: clamp(22px, 3vw, 28px);
+    margin-bottom: 18px;
+  }
+
+  .about-body p {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .values-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

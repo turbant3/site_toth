@@ -1,0 +1,141 @@
+---
+import Icon from './Icon.astro';
+import { Image } from 'astro:assets';
+import tothLogo from '@/assets/toth-logo.png';
+
+const navLinks = [
+  { href: '/sobre', label: 'Sobre' },
+  { href: '/servicos', label: 'Serviços' },
+  { href: '/contato', label: 'Contato' },
+];
+---
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="/" class="logo" aria-label="TOTH Soluções Ambientais, página inicial">
+      <Image src={tothLogo} alt="TOTH Soluções Ambientais" height={40} widths={[320, 480]} loading="eager" />
+    </a>
+
+    <nav class="nav-desktop" aria-label="Navegação principal">
+      {navLinks.map((link) => (
+        <a href={link.href}>{link.label}</a>
+      ))}
+      <a href="/contato" class="btn btn-primary btn-nav">Falar com a TOTH</a>
+    </nav>
+
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-mobile" aria-label="Abrir menu">
+      <Icon name="menu" size={24} />
+    </button>
+  </div>
+
+  <nav id="nav-mobile" class="nav-mobile" aria-label="Navegação mobile" hidden>
+    <div class="container">
+      {navLinks.map((link) => (
+        <a href={link.href}>{link.label}</a>
+      ))}
+      <a href="/contato" class="btn btn-primary">Falar com a TOTH</a>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 76px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo :global(img) {
+    width: auto;
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: 28px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .nav-desktop a:not(.btn-nav):hover {
+    color: var(--color-green-700);
+  }
+
+  .btn-nav {
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  .nav-toggle {
+    background: none;
+    border: none;
+    padding: 6px;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .nav-mobile {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .nav-mobile .container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+
+  .nav-mobile a {
+    padding: 10px 4px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .nav-mobile .btn {
+    margin-top: 8px;
+    justify-content: center;
+  }
+
+  @media (min-width: 900px) {
+    .nav-desktop {
+      display: flex;
+    }
+    .nav-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const mobileNav = document.getElementById('nav-mobile');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = mobileNav?.hasAttribute('hidden') === false;
+    if (isOpen) {
+      mobileNav?.setAttribute('hidden', '');
+      toggle.setAttribute('aria-expanded', 'false');
+    } else {
+      mobileNav?.removeAttribute('hidden');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+  });
+</script>
