@@ -1,0 +1,22 @@
+
+/* ===== Seção "Alguns de nossos clientes" ===== */
+#clientes.cli{position:relative;background:var(--ink);color:#fff;overflow:hidden;padding:64px 0 60px}
+.cli-topo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cli-topo path{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1.2}
+.cli-head{position:relative;text-align:center;margin-bottom:38px}
+.cli-head .mono{color:var(--orange);margin:0}
+.cli-head h2{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3.4vw,2.5rem);line-height:1.1;margin:10px 0 0;color:#fff}
+.cli-mq{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.cli-tr{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:10px 0;animation:cli-left 70s linear infinite;will-change:transform}
+.cli-mq:hover .cli-tr{animation-play-state:paused}
+.cli-lg{flex:none;margin-right:72px;opacity:.78;transition:opacity .3s,transform .3s}
+.cli-lg img{display:block;width:100%;height:auto;max-width:none}
+.cli-lg:hover{opacity:1;transform:scale(1.08)}
+.cli-rule{position:relative;height:3px;width:120px;margin:34px auto 0;background:linear-gradient(90deg,var(--green),var(--orange));border-radius:3px}
+@keyframes cli-left{to{transform:translateX(-50%)}}
+@media (max-width:720px){#clientes.cli{padding:48px 0 44px}.cli-lg{margin-right:48px}.cli-tr{animation-duration:55s}}
+@media (prefers-reduced-motion:reduce){
+  .cli-mq{-webkit-mask-image:none;mask-image:none}
+  .cli-tr{animation:none;width:auto;flex-wrap:wrap;justify-content:center;gap:28px 48px;padding:10px 24px}
+  .cli-lg{margin-right:0}.cli-lg[aria-hidden="true"]{display:none}
+}

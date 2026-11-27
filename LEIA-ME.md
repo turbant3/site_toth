@@ -1,0 +1,58 @@
+# Site da TOTH — guia para continuar no Claude Code
+
+Responder sempre em português do Brasil. O dono do projeto é o André (TOTH Soluções Ambientais, Itaboraí-RJ).
+
+## Objetivo do site
+Site institucional objetivo e bonito, que gere curiosidade nos leads (vindos de busca ou anúncios) e os leve ao WhatsApp e ao Instagram.
+Contatos: WhatsApp (21) 99633-6652 · telefone fixo (21) 3645-4447 · Instagram @tothambiental.
+Públicos: indústria, construção e agronegócio. Serviços: licenciamento, EIA/RIMA, EIV/RIV, PRAD, PBA, RAS, RAP, PCA, PGRCC, PGRS, PGRSS, RCA, censo florístico, inventário florestal, diagnósticos geológico/arqueológico/paleontológico, georreferenciamento (aba Agronegócio), educação ambiental, comunicação social e assessoria.
+
+## Onde está o site
+- Domínio e hospedagem: HostGator, pasta `public_html` (usuário do servidor: `tothambi`).
+- Arquivos no ar: `index.html` e `index_mobile.html` (conteúdo **idêntico**), tudo embutido em um HTML só (CSS, JS e imagens em base64). Existe também `novo/index.html` (teste antigo) e backups `index-antes-*.html` e `index-antigo.html`.
+- **A fonte da verdade é o arquivo que está no servidor.** Antes de qualquer edição, baixe o `public_html/index.html` atual (as cópias locais antigas estão desatualizadas).
+- O André acessa o cPanel **pelo portal da HostGator** (não pela página direta `br554...:2083`), já logado no navegador dele. Nunca digitar senhas dele; credenciais de FTP/SSH são criadas e guardadas por ele.
+
+## Como trabalhar (fluxo novo)
+1. Baixar `index.html` do servidor (FTP/SFTP ou pelo cPanel > Gerenciador de Arquivos) para esta pasta.
+2. `python3 dividir_site.py index.html` → cria `src/` com `index.template.html`, `estilo*.css`, `script*.js` e `img/` (logos e imagens como arquivos).
+3. Editar os arquivos de `src/`. Iniciar `git init` aqui e commitar a cada mudança.
+4. `python3 montar_site.py` → gera `dist/index.html` e `dist/index_mobile.html` (idênticos).
+5. Conferir no navegador local, depois `./publicar.sh` (faz backup do que está no ar e envia; preencha HOST e USUARIO antes; teste com `DRY=1`).
+6. Abrir `https://tothambiental.com.br/?v=<aleatorio>` e conferir: ordem das seções, imagens carregando, FAQ fechado, marquee de logos.
+O divisor e o montador foram testados: dividir e remontar devolve o arquivo byte a byte igual.
+
+## Estrutura da página (ordem das seções)
+hero → `#servicos` → `#clientes` (faixa de logos) → `#setores` → `#como` → `#faq` → `#triagem` → `#contato`.
+- `#triagem` ("Triagem em 10 segundos") fica no **final**, depois do FAQ. Setor × situação gera a lista de serviços (`LISTAS`/`montarLista` no JS).
+- FAQ: sempre carrega **fechado**; só uma pergunta aberta por vez.
+- Efeitos A+B publicados: revelar suave ao rolar + grafismos topográficos (linhas SVG).
+
+## Design
+Cores: `--ink #0E2E1A`, `--green #1F7A34`, `--orange #FF6600`, `--paper #F3F5EC`. Fontes: Bricolage Grotesque (títulos), Figtree (texto), DM Mono (rótulos).
+
+## Seção de clientes (opção A, publicada)
+- Faixa escura, título "Alguns de nossos clientes", rótulo "QUEM CONFIA NA TOTH", logos **brancos** passando da direita para a esquerda (70 s por volta), opacidade .78, linha verde→laranja embaixo. Sem contador/número de clientes (decisão do André: não passar impressão de poucos).
+- HTML: `<ul class="cli-tr" id="cliTr">` com `<li class="cli-lg" style="width:Npx"><img src="..." width height alt loading="lazy" decoding="async"></li>`; o JS clona a lista para o loop.
+- Imagem do logo: WebP a 1,5× do tamanho exibido, qualidade 60. Largura exibida = `min(sqrt(7600·proporção), 190)` px.
+- **Só entram logos de clientes que autorizaram.** Lista atual (31, nesta ordem): BRZ Empreendimentos, Direcional Engenharia, Realiza Construtora, Smart House Construções, Lotecon, Lesor Empreendimentos, Grupo Natus, Cleiton Barreto Advocacia, OAF Assistencial, Parque da Paz, BR Soluções, Brafértil, Tolen Empreendimentos, RDR Engenharia, Nurra Engenharia, Up Inc, Colnorte (Norte Recicla), Eqlive, Fort Caçamba's, WCOSTA Construtora, Hera Construtora, Madeirarte Móveis Planejados, Star Piscinas, Supreme Clean, Prevent Contabilidade, Turbo Truck, Quanta Consultoria, BML Serviços, Hyundai AMX, Nissan Keiko, Ita Histero.
+- Removidos a pedido: Tecnofink, Ecologic Ambiental, Phenom Capital, Sugoi.
+- Logos de origem: Drive > Marketing e Portfolio > "Logo - Clientes e parceiros" (originais) e "Logos monocromáticos/branco" (versões brancas). Logo novo = salvar nas duas pastas.
+
+## Pendências
+- Logos que ainda faltam: Thor Granitos, RAIA Drogasil, AutoZone, Viação Pendotiba, Petrina.
+- Ita Histero: o logo veio com só 150 px; pedir versão maior.
+- Conferir a aparência no celular (não foi verificada visualmente).
+- Considerar separar CSS/JS/imagens em arquivos reais no servidor (WebP) para deixar o site mais leve, em vez de tudo em base64.
+
+## Regras
+- Sempre fazer backup antes de sobrescrever (`index-antes-<tema>.html`).
+- Não sobrescrever `index_mobile.html` se ele for diferente do `index.html` sem avisar o André.
+- Perguntar antes de ações irreversíveis. Nunca expor senhas.
+
+## Mudanças da sessão de 27/11/2026 (ainda NÃO publicadas)
+- GA4 `G-MVN4SEZB4J` instalado. Eventos em `src/rastreamento.js`: whatsapp_click, generate_lead, instagram_click, phone_click, email_click, triagem_usada, filtro_servicos, faq_aberta, secao_vista. No GA4, marcar `generate_lead` como evento principal.
+- SEO: title, canonical, Open Graph/Twitter, theme-color, schema.org enriquecido. Arquivos novos em `src/extras/` (copiados para `dist/`): og-image.jpg, favicon.ico, robots.txt, sitemap.xml (só a home, https).
+- Botão da triagem agora diz "Enviar este resultado no WhatsApp". A triagem continua no final da página (decisão do André).
+- `src/extras/htaccess-sugerido.txt`: cache, compressão e https/sem www. Não é enviado pelo publicar.sh; aplicar só depois de olhar o .htaccess atual.
+- Pendente: tirar `index-antigo.html` e `novo/` do ar (ou deixar bloqueados pelo robots.txt novo); fontes hospedadas no próprio domínio; aviso de cookies/LGPD para o GA4; Pixel do Meta (falta o ID).

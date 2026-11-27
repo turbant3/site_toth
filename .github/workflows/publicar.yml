@@ -1,0 +1,99 @@
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "montar_site.py"
+      - ".github/workflows/publicar.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment: producao
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_DIR: ${{ vars.FTP_DIR || '/public_html' }}
+      FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
+      SITE_URL: https://tothambiental.com.br
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Montar o site
+        run: python3 montar_site.py
+
+      - name: Conferir arquivos montados
+        run: |
+          set -euo pipefail
+          for f in index.html index_mobile.html favicon.ico og-image.jpg robots.txt sitemap.xml; do
+            test -s "dist/$f" || { echo "::error::dist/$f ausente ou vazio"; exit 1; }
+          done
+          cmp dist/index.html dist/index_mobile.html   # as duas versões precisam ser idênticas
+          grep -q '</html>' dist/index.html
+          grep -q 'G-MVN4SEZB4J' dist/index.html
+          for s in servicos clientes setores como faq triagem contato; do
+            test "$(grep -o "id=\"$s\"" dist/index.html | wc -l)" = "1" || { echo "::error::seção $s ausente ou duplicada"; exit 1; }
+          done
+
+      - name: Verificar segredos do FTP
+        id: seg
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::notice::Segredos FTP_SERVER, FTP_USERNAME e FTP_PASSWORD ainda não configurados. O site foi montado, mas não publicado. Veja PUBLICACAO.md."
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar lftp
+        if: steps.seg.outputs.pronto == 'sim'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Backup do que está no ar
+        if: steps.seg.outputs.pronto == 'sim'
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; get index.html -o backup/index.html; get index_mobile.html -o backup/index_mobile.html; get robots.txt -o backup/robots.txt; get sitemap.xml -o backup/sitemap.xml; bye" || echo "::warning::Backup parcial (arquivo ausente no servidor?)"
+          ls -la backup
+
+      - name: Guardar backup
+        if: steps.seg.outputs.pronto == 'sim'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-no-ar-${{ github.sha }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Enviar para o servidor (sem apagar nada)
+        if: steps.seg.outputs.pronto == 'sim'
+        run: |
+          set -euo pipefail
+          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
+
+      - name: Conferir o site no ar
+        if: steps.seg.outputs.pronto == 'sim'
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            if curl -fsS "$SITE_URL/?v=$RANDOM$i" | grep -q 'G-MVN4SEZB4J'; then echo "Site no ar com a versão nova."; exit 0; fi
+            sleep 8
+          done
+          echo "::error::O site no ar não mostra a versão nova. Veja o backup e reverta se necessário."
+          exit 1

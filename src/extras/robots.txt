@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /novo/
+Disallow: /backups-site/
+Disallow: /index-antigo.html
+Disallow: /index-antes-*
+
+Sitemap: https://tothambiental.com.br/sitemap.xml
