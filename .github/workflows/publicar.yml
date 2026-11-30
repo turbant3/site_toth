@@ -91,7 +91,7 @@ jobs:
         if: steps.seg.outputs.pronto == 'sim'
         run: |
           set -euo pipefail
-          lftp -c "set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mkdir -p fonts; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
+          lftp -c "set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
 
       - name: Conferir o site no ar
         if: steps.seg.outputs.pronto == 'sim'
