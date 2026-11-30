@@ -69,8 +69,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p backup
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; get index.html -o backup/index.html; get index_mobile.html -o backup/index_mobile.html; get robots.txt -o backup/robots.txt; get sitemap.xml -o backup/sitemap.xml; bye" || echo "::warning::Backup parcial (arquivo ausente no servidor?)"
+          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; get index.html -o backup/index.html; get index_mobile.html -o backup/index_mobile.html; get robots.txt -o backup/robots.txt; get sitemap.xml -o backup/sitemap.xml; bye" || true
           ls -la backup
+          # sem backup do index.html atual, não publica (o rollback depende dele)
+          test -s backup/index.html || { echo "::error::Não foi possível baixar o index.html atual do servidor. Publicação cancelada. Confira FTP_SERVER, FTP_DIR e o certificado."; exit 1; }
 
       - name: Guardar backup
         if: steps.seg.outputs.pronto == 'sim'
