@@ -62,3 +62,4 @@ Cores: `--ink #0E2E1A`, `--green #1F7A34`, `--orange #FF6600`, `--paper #F3F5EC`
 - Aviso de cookies (LGPD) com Consent Mode do Google: o GA4 só grava cookies após "Aceitar" (`src/consentimento.js`, escolha em localStorage `toth_cookies`). Link "Preferências de cookies" no rodapé.
 - No celular, a bolinha laranja do desenho do hero deixou de ser desenhada (passava por cima do texto).
 - Servidor tem cache (`X-Server-Cache`): após publicar, a versão nova pode levar alguns minutos para aparecer.
+- Pixel da Meta `1674775357468101` ("Pixel TOTH site", portfólio Toth Soluções Ambientais). Só carrega depois do "Aceitar" do aviso de cookies (`src/consentimento.js`); eventos em `src/rastreamento.js`: PageView, Lead (cliques em WhatsApp/telefone/e-mail) e Triagem (custom). O texto do aviso cita Google Analytics e Pixel da Meta. Não há API de Conversões (desmarcada ao criar o conjunto de dados).
