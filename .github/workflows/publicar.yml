@@ -93,9 +93,10 @@ jobs:
         if: steps.seg.outputs.pronto == 'sim'
         run: |
           set -euo pipefail
-          for i in 1 2 3 4 5; do
-            if curl -fsS "$SITE_URL/?v=$RANDOM$i" | grep -q 'G-MVN4SEZB4J'; then echo "Site no ar com a versão nova."; exit 0; fi
-            sleep 8
+          # o servidor tem cache: tenta por até ~3 minutos
+          for i in $(seq 1 12); do
+            if curl -fsS -H 'Cache-Control: no-cache' "$SITE_URL/?v=$RANDOM$i" | grep -q 'G-MVN4SEZB4J'; then echo "Site no ar com a versão nova."; exit 0; fi
+            sleep 15
           done
-          echo "::error::O site no ar não mostra a versão nova. Veja o backup e reverta se necessário."
+          echo "::error::O site no ar ainda não mostra a versão nova (pode ser cache do servidor). Confira no navegador; se estiver errado, restaure o backup do artefato."
           exit 1
