@@ -1,7 +1,7 @@
 name: Limpar arquivos antigos do servidor
 
 # Manual. "listar" só mostra o que existe. "apagar" guarda uma cópia (artefato, 90 dias) e remove
-# apenas index-antigo.html e a pasta novo/ (versões antigas que ainda estavam acessíveis no domínio).
+# apenas index-antigo.html, index_mobile-antigo.html e a pasta novo/ (versões antigas que ainda estavam acessíveis no domínio).
 on:
   workflow_dispatch:
     inputs:
@@ -30,7 +30,7 @@ jobs:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
       FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-      FTP_DIR: ${{ vars.FTP_DIR || '/public_html' }}
+      FTP_DIR: ${{ vars.FTP_DIR || '/' }}
       FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
       SITE_URL: https://tothambiental.com.br
     steps:
@@ -42,14 +42,14 @@ jobs:
           set -uo pipefail
           lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; echo '--- raiz'; cls -l --sort=name; echo '--- novo/'; cls -l novo/ || echo '(sem pasta novo)'; bye"
           echo "--- status HTTP no ar"
-          for u in index-antigo.html novo/index.html index.html; do printf "%-22s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u"; done
+          for u in index-antigo.html index_mobile-antigo.html novo/index.html index.html; do printf "%-22s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u"; done
 
       - name: Guardar cópia do que será apagado
         if: inputs.acao == 'apagar' && inputs.confirmar == 'APAGAR'
         run: |
           set -euo pipefail
           mkdir -p copia
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; get index-antigo.html -o copia/index-antigo.html; mirror novo copia/novo; bye" || true
+          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; get index-antigo.html -o copia/index-antigo.html; get index_mobile-antigo.html -o copia/index_mobile-antigo.html; mirror novo copia/novo; bye" || true
           find copia -type f | head -50
           test -n "$(find copia -type f)" || { echo "::error::Nada foi copiado; nada será apagado."; exit 1; }
 
@@ -61,9 +61,9 @@ jobs:
           path: copia/
           retention-days: 90
 
-      - name: Apagar index-antigo.html e novo/
+      - name: Apagar index-antigo.html, index_mobile-antigo.html e novo/
         if: inputs.acao == 'apagar' && inputs.confirmar == 'APAGAR'
         run: |
           set -uo pipefail
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; rm -f index-antigo.html; rm -r -f novo; echo '--- depois'; cls -l --sort=name; bye"
-          for u in index-antigo.html novo/index.html index.html; do printf "%-22s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u?v=$RANDOM"; done
+          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; rm -f index-antigo.html index_mobile-antigo.html; rm -r -f novo; echo '--- depois'; cls -l --sort=name; bye"
+          for u in index-antigo.html index_mobile-antigo.html novo/index.html index.html; do printf "%-22s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u?v=$RANDOM"; done

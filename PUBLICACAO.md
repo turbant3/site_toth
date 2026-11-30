@@ -12,7 +12,7 @@ Nunca apaga nada do servidor e nunca envia o `.htaccess`.
    - `FTP_USERNAME`: usuário da conta FTP
    - `FTP_PASSWORD`: senha da conta FTP
 3. **(Opcional) Variables:**
-   - `FTP_DIR`: pasta remota. Padrão `/public_html`. Se a conta FTP já "nasce" dentro do `public_html`, use `/`.
+   - `FTP_DIR`: pasta remota. Padrão `/` (a conta `github-deploy` já entra direto no `public_html`). Só mude se a conta FTP entrar em outra pasta.
    - `FTP_VERIFY_CERT`: `yes` (padrão) ou `no` se o certificado do servidor FTP não bater com o nome do host.
 4. **(Recomendado) Settings → Environments → `producao`:** marque *Required reviewers* com o seu usuário. Assim, cada publicação espera a sua aprovação.
 5. Rode **Actions → Publicar site → Run workflow** e confira `https://tothambiental.com.br/?v=1`.

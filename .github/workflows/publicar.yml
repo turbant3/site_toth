@@ -24,7 +24,7 @@ jobs:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
       FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-      FTP_DIR: ${{ vars.FTP_DIR || '/public_html' }}
+      FTP_DIR: ${{ vars.FTP_DIR || '/' }}
       FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
       SITE_URL: https://tothambiental.com.br
     steps:
@@ -91,7 +91,7 @@ jobs:
         if: steps.seg.outputs.pronto == 'sim'
         run: |
           set -euo pipefail
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mkdir -p fonts; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
+          lftp -c "set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mkdir -p fonts; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
 
       - name: Conferir o site no ar
         if: steps.seg.outputs.pronto == 'sim'
