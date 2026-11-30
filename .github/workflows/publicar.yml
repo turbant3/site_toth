@@ -43,6 +43,10 @@ jobs:
           for f in index.html index_mobile.html favicon.ico og-image.jpg robots.txt sitemap.xml; do
             test -s "dist/$f" || { echo "::error::dist/$f ausente ou vazio"; exit 1; }
           done
+          for f in bricolage-grotesque-latin figtree-latin dm-mono-400-latin dm-mono-500-latin; do
+            test -s "dist/fonts/$f.woff2" || { echo "::error::fonte $f ausente"; exit 1; }
+          done
+          ! grep -q 'fonts.googleapis.com' dist/index.html || { echo "::error::sobrou chamada ao Google Fonts"; exit 1; }
           cmp dist/index.html dist/index_mobile.html   # as duas versões precisam ser idênticas
           grep -q '</html>' dist/index.html
           grep -q 'G-MVN4SEZB4J' dist/index.html
@@ -87,7 +91,7 @@ jobs:
         if: steps.seg.outputs.pronto == 'sim'
         run: |
           set -euo pipefail
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
+          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mkdir -p fonts; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
 
       - name: Conferir o site no ar
         if: steps.seg.outputs.pronto == 'sim'
@@ -96,7 +100,7 @@ jobs:
           # o servidor tem cache: tenta por até ~3 minutos
           for i in $(seq 1 12); do
             # baixa para arquivo (curl | grep -q quebra com pipefail: grep fecha o cano e o curl falha)
-            if curl -fsS -H 'Cache-Control: no-cache' -o live.html "$SITE_URL/?v=$RANDOM$i" && cmp -s live.html dist/index.html; then echo "Site no ar idêntico ao que foi enviado."; exit 0; fi
+            if curl -fsS -o /dev/null "$SITE_URL/fonts/figtree-latin.woff2" && curl -fsS -H 'Cache-Control: no-cache' -o live.html "$SITE_URL/?v=$RANDOM$i" && cmp -s live.html dist/index.html; then echo "Site no ar idêntico ao que foi enviado."; exit 0; fi
             sleep 15
           done
           echo "::error::O site no ar ainda não mostra a versão nova (pode ser cache do servidor). Confira no navegador; se estiver errado, restaure o backup do artefato."

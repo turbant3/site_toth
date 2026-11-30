@@ -13,5 +13,6 @@ h = re.sub(r'\{\{js:([^}]+)\}\}', lambda m: '<script>'+(src/m.group(1)).read_tex
 for f in ('index.html','index_mobile.html'): (dist/f).write_text(h, encoding='utf-8')
 import shutil
 for f in (src/'extras').glob('*'):
-    if f.name != 'htaccess-sugerido.txt': shutil.copy(f, dist/f.name)
+    if f.is_dir(): shutil.copytree(f, dist/f.name, dirs_exist_ok=True)
+    elif f.name != 'htaccess-sugerido.txt': shutil.copy(f, dist/f.name)
 print('ok: dist/index.html e dist/index_mobile.html', len(h), 'bytes')
