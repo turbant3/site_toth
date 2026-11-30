@@ -95,7 +95,8 @@ jobs:
           set -euo pipefail
           # o servidor tem cache: tenta por até ~3 minutos
           for i in $(seq 1 12); do
-            if curl -fsS -H 'Cache-Control: no-cache' "$SITE_URL/?v=$RANDOM$i" | grep -q 'G-MVN4SEZB4J'; then echo "Site no ar com a versão nova."; exit 0; fi
+            # baixa para arquivo (curl | grep -q quebra com pipefail: grep fecha o cano e o curl falha)
+            if curl -fsS -H 'Cache-Control: no-cache' -o live.html "$SITE_URL/?v=$RANDOM$i" && cmp -s live.html dist/index.html; then echo "Site no ar idêntico ao que foi enviado."; exit 0; fi
             sleep 15
           done
           echo "::error::O site no ar ainda não mostra a versão nova (pode ser cache do servidor). Confira no navegador; se estiver errado, restaure o backup do artefato."
