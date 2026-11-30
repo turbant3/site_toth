@@ -1,7 +1,8 @@
 name: Limpar arquivos antigos do servidor
 
-# Manual. "listar" só mostra o que existe. "apagar" guarda uma cópia (artefato, 90 dias) e remove
-# apenas index-antigo.html, index_mobile-antigo.html e a pasta novo/ (versões antigas que ainda estavam acessíveis no domínio).
+# Manual. "listar" só mostra (inclui o conteúdo do .htaccess). "apagar" guarda uma cópia (artefato, 90 dias)
+# e remove apenas os arquivos do grupo escolhido em "alvo". Nunca toca em .htaccess, index.html,
+# index_mobile.html, backups index-antes-*, fonts/ nem nos arquivos do site novo.
 on:
   workflow_dispatch:
     inputs:
@@ -10,6 +11,11 @@ on:
         type: choice
         options: [listar, apagar]
         default: listar
+      alvo:
+        description: "O que apagar"
+        type: choice
+        options: [versoes-antigas, paginas-de-marco]
+        default: paginas-de-marco
       confirmar:
         description: 'Para apagar, digite APAGAR'
         required: false
@@ -27,43 +33,62 @@ jobs:
     runs-on: ubuntu-latest
     environment: producao
     env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
       FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
       FTP_DIR: ${{ vars.FTP_DIR || '/' }}
       FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
       SITE_URL: https://tothambiental.com.br
+      ALVO: ${{ inputs.alvo }}
     steps:
       - name: Instalar lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
+      - name: Definir lista de alvos
+        run: |
+          case "$ALVO" in
+            versoes-antigas)
+              echo "FILES=index-antigo.html index_mobile-antigo.html" >> "$GITHUB_ENV"
+              echo "DIRS=novo" >> "$GITHUB_ENV" ;;
+            paginas-de-marco)
+              echo "FILES=blog.html blog_mobile.html contato.html contato_mobile.html midias.html midias_mobile.html mídias.html mídias_mobile.html mídias-promo.html mídias-promo_mobile.html post-page.html post-page_mobile.html serviços.html serviços_mobile.html rss.xml" >> "$GITHUB_ENV"
+              echo "DIRS=" >> "$GITHUB_ENV" ;;
+          esac
+
       - name: Listar o que está no servidor
         run: |
           set -uo pipefail
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; echo '--- raiz'; cls -l --sort=name; echo '--- novo/'; cls -l novo/ || echo '(sem pasta novo)'; bye"
-          echo "--- status HTTP no ar"
-          for u in index-antigo.html index_mobile-antigo.html novo/index.html index.html; do printf "%-22s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u"; done
+          L="set ftp:charset UTF-8; set file:charset UTF-8; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'"
+          lftp -c "$L; echo '--- raiz'; cls -l --sort=name; echo '--- .htaccess'; cat .htaccess; bye"
+          echo "--- alvo: $ALVO"; echo "FILES=$FILES"; echo "DIRS=$DIRS"
 
       - name: Guardar cópia do que será apagado
         if: inputs.acao == 'apagar' && inputs.confirmar == 'APAGAR'
         run: |
           set -euo pipefail
           mkdir -p copia
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; get index-antigo.html -o copia/index-antigo.html; get index_mobile-antigo.html -o copia/index_mobile-antigo.html; mirror novo copia/novo; bye" || true
-          find copia -type f | head -50
+          L="set ftp:charset UTF-8; set file:charset UTF-8; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'"
+          for f in $FILES; do lftp -c "$L; get '$f' -o 'copia/$f'; bye" || echo "(sem $f)"; done
+          for d in $DIRS; do lftp -c "$L; mirror '$d' 'copia/$d'; bye" || echo "(sem pasta $d)"; done
+          find copia -type f | sort
           test -n "$(find copia -type f)" || { echo "::error::Nada foi copiado; nada será apagado."; exit 1; }
 
       - name: Guardar cópia (artefato)
         if: inputs.acao == 'apagar' && inputs.confirmar == 'APAGAR'
         uses: actions/upload-artifact@v6
         with:
-          name: copia-arquivos-antigos
+          name: copia-${{ inputs.alvo }}
           path: copia/
           retention-days: 90
 
-      - name: Apagar index-antigo.html, index_mobile-antigo.html e novo/
+      - name: Apagar
         if: inputs.acao == 'apagar' && inputs.confirmar == 'APAGAR'
         run: |
           set -uo pipefail
-          lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; rm -f index-antigo.html index_mobile-antigo.html; rm -r -f novo; echo '--- depois'; cls -l --sort=name; bye"
-          for u in index-antigo.html index_mobile-antigo.html novo/index.html index.html; do printf "%-22s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u?v=$RANDOM"; done
+          L="set ftp:charset UTF-8; set file:charset UTF-8; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'"
+          for f in $FILES; do lftp -c "$L; rm -f '$f'; bye"; done
+          for d in $DIRS; do lftp -c "$L; rm -r -f '$d'; bye"; done
+          lftp -c "$L; echo '--- depois'; cls -l --sort=name; bye"
+          for u in index.html index_mobile.html contato.html "serviços.html" blog.html rss.xml; do printf "%-18s " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$SITE_URL/$u?v=$RANDOM"; done
