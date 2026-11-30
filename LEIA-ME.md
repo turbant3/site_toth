@@ -56,3 +56,9 @@ Cores: `--ink #0E2E1A`, `--green #1F7A34`, `--orange #FF6600`, `--paper #F3F5EC`
 - Botão da triagem agora diz "Enviar este resultado no WhatsApp". A triagem continua no final da página (decisão do André).
 - `src/extras/htaccess-sugerido.txt`: cache, compressão e https/sem www. Não é enviado pelo publicar.sh; aplicar só depois de olhar o .htaccess atual.
 - Pendente: tirar `index-antigo.html` e `novo/` do ar (ou deixar bloqueados pelo robots.txt novo); fontes hospedadas no próprio domínio; aviso de cookies/LGPD para o GA4; Pixel do Meta (falta o ID).
+
+## Mudanças de 30/11/2026
+- Publicação automática: GitHub Actions (`.github/workflows/publicar.yml`) envia por FTPS a cada push na `main`. Segredos `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` no GitHub; conta FTP `github-deploy@tothambiental.com.br`. Detalhes em `PUBLICACAO.md`.
+- Aviso de cookies (LGPD) com Consent Mode do Google: o GA4 só grava cookies após "Aceitar" (`src/consentimento.js`, escolha em localStorage `toth_cookies`). Link "Preferências de cookies" no rodapé.
+- No celular, a bolinha laranja do desenho do hero deixou de ser desenhada (passava por cima do texto).
+- Servidor tem cache (`X-Server-Cache`): após publicar, a versão nova pode levar alguns minutos para aparecer.

@@ -20,3 +20,17 @@
   .cli-tr{animation:none;width:auto;flex-wrap:wrap;justify-content:center;gap:28px 48px;padding:10px 24px}
   .cli-lg{margin-right:0}.cli-lg[aria-hidden="true"]{display:none}
 }
+
+/* ===== Aviso de cookies (LGPD) ===== */
+.ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:70;max-width:880px;margin:0 auto;background:var(--ink);color:var(--paper);border:1.5px solid rgba(159,211,167,.45);border-radius:10px;box-shadow:0 14px 40px rgba(14,46,26,.45)}
+.ck[hidden]{display:none}
+.ck-in{display:flex;gap:22px;align-items:center;justify-content:space-between;padding:18px 20px}
+.ck-txt strong{font-family:var(--display);font-size:1.1rem;display:block;margin-bottom:4px}
+.ck-txt p{font-size:.92rem;line-height:1.5;color:#D3E2D3}
+.ck-btns{display:flex;gap:10px;flex:none}
+.ck-btns .btn{padding:10px 18px;font-size:.95rem}
+.ck .btn-ghost{color:var(--paper)}
+.ck .btn-ghost:hover{background:var(--paper);color:var(--ink)}
+.lnk-cookies{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.lnk-cookies:hover{color:#fff}
+@media (max-width:640px){.ck{left:10px;right:10px;bottom:10px}.ck-in{flex-direction:column;align-items:stretch;gap:14px}.ck-btns .btn{flex:1;justify-content:center}}

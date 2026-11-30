@@ -28,6 +28,8 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-MVN4SEZB4J"></script>
 <script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+var _c='denied';try{if(localStorage.getItem('toth_cookies')==='granted')_c='granted'}catch(e){}
+gtag('consent','default',{analytics_storage:_c,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
 gtag('js',new Date());gtag('config','G-MVN4SEZB4J');
 </script>
 <script type="application/ld+json">
@@ -322,7 +324,7 @@ gtag('js',new Date());gtag('config','G-MVN4SEZB4J');
 <footer>
   <div class="wrap">
     <span class="foot-logo"><img src="{{img:7c0042d814.png}}" alt="TOTH Soluções Ambientais" width="360" height="111"></span>
-    <span>Consultoria ambiental · Itaboraí, RJ</span>
+    <span>Consultoria ambiental · Itaboraí, RJ · <button type="button" class="lnk-cookies" id="abrirCookies">Preferências de cookies</button></span>
   </div>
 </footer>
 
@@ -331,10 +333,25 @@ gtag('js',new Date());gtag('config','G-MVN4SEZB4J');
   WhatsApp
 </a>
 
+
+<div class="ck" id="ckBanner" role="dialog" aria-labelledby="ckTit" aria-describedby="ckTxt" hidden>
+  <div class="ck-in">
+    <div class="ck-txt">
+      <strong id="ckTit">Sua privacidade</strong>
+      <p id="ckTxt">Usamos o Google Analytics para entender como o site é usado e melhorá-lo. Ele só grava cookies se você aceitar. Não usamos cookies de publicidade. Você pode mudar de ideia a qualquer momento em "Preferências de cookies", no rodapé.</p>
+    </div>
+    <div class="ck-btns">
+      <button type="button" class="btn btn-wa" id="ckSim">Aceitar</button>
+      <button type="button" class="btn btn-ghost" id="ckNao">Recusar</button>
+    </div>
+  </div>
+</div>
+
 {{js:script1.js}}
 {{js:script2.js}}
 {{js:script3.js}}
 {{js:script4.js}}
 {{js:rastreamento.js}}
+{{js:consentimento.js}}
 </body>
 </html>

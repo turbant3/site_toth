@@ -138,8 +138,8 @@ botoes.forEach(btn => btn.addEventListener("click", () => {
       ctx.lineWidth = mestra ? 1.5 : 1;
       ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#FF6600"; ctx.fill();
+    if (W >= 700){ ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#FF6600"; ctx.fill(); } /* no celular a bolinha cairia sobre o texto */
   }
   function quadro(t){
     if (hero.getBoundingClientRect().bottom > 0) desenhar(t);
