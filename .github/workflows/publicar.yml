@@ -28,9 +28,9 @@ jobs:
       FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
       SITE_URL: https://tothambiental.com.br
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -74,7 +74,7 @@ jobs:
 
       - name: Guardar backup
         if: steps.seg.outputs.pronto == 'sim'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: backup-no-ar-${{ github.sha }}
           path: backup/
