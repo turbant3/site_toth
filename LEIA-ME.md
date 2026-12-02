@@ -70,3 +70,6 @@ Cores: `--ink #0E2E1A`, `--green #1F7A34`, `--orange #FF6600`, `--paper #F3F5EC`
 
 ## Regra de redação (definida pelo André, 30/11/2026)
 A TOTH é uma empresa de **serviços ambientais** que oferece **soluções para as demandas ambientais dos clientes**. **Não** descrever a empresa como "engenharia ambiental" nem como "empresa de engenharia" em nenhum texto (site, meta tags, schema, propostas, redes). "Engenheiro agrônomo" (formação do André) e nomes de clientes que contenham "Engenharia" são normais. Termos preferidos: serviços ambientais, soluções ambientais, demandas ambientais, licenciamento e estudos ambientais. "Consultoria ambiental" ainda aparece no hero, no rodapé e nas meta tags: confirmar com o André se mantém.
+
+## Seção "Quem somos" (opção A, aprovada em 02/12/2026, ainda não publicada)
+`#sobre` entre "Como trabalhamos" e "Dúvidas": título "Soluções ambientais que viabilizam o seu projeto.", 3 parágrafos, cartões de Missão e Visão (só a frase de destaque), 7 valores e o lema. Sem números em destaque (o André descartou "2018" e "3 setores"). Pendente: aprovar publicação; decidir se "Consultoria ambiental" (hero/rodapé/meta) vira "serviços ambientais"; nome do André ("Barros Pereira" no texto curto, "B. Pereira" no texto longo).
