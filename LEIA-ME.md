@@ -71,5 +71,9 @@ Cores: `--ink #0E2E1A`, `--green #1F7A34`, `--orange #FF6600`, `--paper #F3F5EC`
 ## Regra de redação (definida pelo André, 30/11/2026)
 A TOTH é uma empresa de **serviços ambientais** que oferece **soluções para as demandas ambientais dos clientes**. **Não** descrever a empresa como "engenharia ambiental" nem como "empresa de engenharia" em nenhum texto (site, meta tags, schema, propostas, redes). "Engenheiro agrônomo" (formação do André) e nomes de clientes que contenham "Engenharia" são normais. Termos preferidos: serviços ambientais, soluções ambientais, demandas ambientais, licenciamento e estudos ambientais. O André decidiu (02/12/2026) trocar "Consultoria ambiental" por "Serviços ambientais" no hero, no rodapé, na meta description, no schema.org e na og-image. Usar "serviços ambientais" daqui em diante.
 
-## Seção "Quem somos" (opção A, aprovada em 02/12/2026, ainda não publicada)
-`#sobre` entre "Como trabalhamos" e "Dúvidas": título "Soluções ambientais que viabilizam o seu projeto.", 3 parágrafos, cartões de Missão e Visão (só a frase de destaque), 7 valores e o lema. Sem números em destaque (o André descartou "2018" e "3 setores"). Nome do André no site: "André B. Pereira" (decidido em 02/12/2026). Pendente: aprovar a publicação.
+## Seção "Quem somos": história com rolagem (aprovada em 02/12/2026, ainda não publicada)
+`#sobre` (classe `qs`) entre "Como trabalhamos" e "Dúvidas". Em telas largas (>= 821 px de largura e >= 620 px de altura) a seção fica fixa e troca de etapa com a rolagem: Quem somos, Missão, Visão e Valores (fundo muda de papel para escuro e verde; curvas de nível giram; trilho lateral). Em celular, sem JavaScript ou com "reduzir movimento" ela é uma sequência comum, toda legível.
+- Código: HTML em `src/index.template.html` (`#sobre`), CSS no fim de `src/estilo2.css` (prefixo `qs-`), JS em `src/quemsomos.js`. Todas as classes têm prefixo `qs-` para não colidir com `.step` do "Como trabalhamos".
+- Evento GA4 novo: `sobre_etapa` (etapa: quem_somos, missao, visao, valores), uma vez por etapa.
+- Texto: título "Soluções ambientais que viabilizam o seu projeto."; sem números em destaque; nome "André B. Pereira"; nada de "engenharia" (regra de redação acima).
+- Prévia interativa das 3 propostas de design: artefato "Quem Somos TOTH" (opção 3 escolhida).
