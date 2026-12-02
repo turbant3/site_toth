@@ -114,3 +114,7 @@
 .qs-on .qs-vv p{color:var(--m);font-size:.86rem;line-height:1.4}
 .qs-on .qs-step .qs-lema{margin-top:20px;font-size:clamp(1.1rem,2vw,1.5rem);color:var(--f)}
 .qs-on .qs-lema .mono{color:var(--m)}
+
+/* ===== Ajustes de emenda da ordem das seções ===== */
+#setores + #faq{padding-top:36px}
+#sobre + #servicos{border-top:0}

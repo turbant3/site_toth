@@ -23,10 +23,12 @@ Públicos: indústria, construção e agronegócio. Serviços: licenciamento, EI
 O divisor e o montador foram testados: dividir e remontar devolve o arquivo byte a byte igual.
 
 ## Estrutura da página (ordem das seções)
-hero → `#servicos` → `#clientes` (faixa de logos) → `#setores` → `#como` → `#faq` → `#triagem` → `#contato`.
-- `#triagem` ("Triagem em 10 segundos") fica no **final**, depois do FAQ. Setor × situação gera a lista de serviços (`LISTAS`/`montarLista` no JS).
+Ordem definida pelo André em 02/12/2026 (painel de reordenação): hero → `#sobre` (Quem somos) → `#servicos` → `#como` → `#setores` → `#faq` → `#clientes` → `#triagem` → `#contato` → rodapé.
+- Menu do topo na mesma ordem: Serviços, Como trabalhamos, Setores, Dúvidas, Por onde começar. "Quem somos" e "Clientes" não estão no menu.
+- `#triagem` ("Triagem em 10 segundos") agora vem depois de Clientes e antes do Contato (antes ficava logo após o FAQ). Setor × situação gera a lista de serviços (`LISTAS`/`montarLista` no JS).
 - FAQ: sempre carrega **fechado**; só uma pergunta aberta por vez.
 - Efeitos A+B publicados: revelar suave ao rolar + grafismos topográficos (linhas SVG).
+- Ritmo de cores a manter: nunca dois blocos escuros colados (hero, Como trabalhamos e Clientes são escuros). Setores e Dúvidas ficam seguidos (ambos bege), por isso `#setores + #faq` tem menos espaço no topo.
 
 ## Design
 Cores: `--ink #0E2E1A`, `--green #1F7A34`, `--orange #FF6600`, `--paper #F3F5EC`. Fontes: Bricolage Grotesque (títulos), Figtree (texto), DM Mono (rótulos).
