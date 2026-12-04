@@ -65,18 +65,20 @@
   function renderStartForm() {
     formWrap.innerHTML =
       '<input id="toth-f-nome" type="text" placeholder="Seu nome" />' +
+      '<input id="toth-f-telefone" type="tel" placeholder="Seu telefone (opcional)" />' +
       '<input id="toth-f-email" type="email" placeholder="Seu e-mail (opcional)" />' +
       '<textarea id="toth-f-msg" rows="2" placeholder="Como podemos ajudar?"></textarea>' +
       '<button id="toth-f-send">Iniciar conversa</button>';
     document.getElementById("toth-f-send").onclick = function () {
       var nome = document.getElementById("toth-f-nome").value.trim();
+      var telefone = document.getElementById("toth-f-telefone").value.trim();
       var email = document.getElementById("toth-f-email").value.trim();
       var texto = document.getElementById("toth-f-msg").value.trim();
       if (!texto) return;
       var btn = document.getElementById("toth-f-send");
       btn.disabled = true;
       btn.textContent = "Enviando...";
-      api("start", { nome: nome, email: email, texto: texto }).then(function (res) {
+      api("start", { nome: nome, telefone: telefone, email: email, texto: texto }).then(function (res) {
         if (res.error || !res.conversaId) {
           btn.disabled = false;
           btn.textContent = "Iniciar conversa";
