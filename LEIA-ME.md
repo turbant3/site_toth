@@ -79,3 +79,8 @@ A TOTH é uma empresa de **serviços ambientais** que oferece **soluções para 
 - Evento GA4 novo: `sobre_etapa` (etapa: quem_somos, missao, visao, valores), uma vez por etapa.
 - Texto: título "Soluções ambientais que viabilizam o seu projeto."; sem números em destaque; nome "André B. Pereira"; nada de "engenharia" (regra de redação acima).
 - Prévia interativa das 3 propostas de design: artefato "Quem Somos TOTH" (opção 3 escolhida).
+
+## Página de agradecimento (obrigado.html)
+- Endereço: https://tothambiental.com.br/obrigado.html (modelo em `src/obrigado.template.html`, montada por `montar_site.py`, enviada e conferida pelo workflow).
+- Serve para o Google Ads ("página que o cliente acessa depois de pedir orçamento") e para contar Lead real: dispara `generate_lead` (GA4, método `pagina_obrigado`) e `Lead` (Pixel, só com cookies aceitos).
+- Tem `noindex` e não está no sitemap. Os links de contato do site ainda NÃO levam a ela; falta decidir o fluxo (ex.: chat/formulário redirecionando para cá).

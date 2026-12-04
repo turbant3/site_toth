@@ -40,7 +40,7 @@ jobs:
       - name: Conferir arquivos montados
         run: |
           set -euo pipefail
-          for f in index.html index_mobile.html favicon.ico og-image.jpg robots.txt sitemap.xml; do
+          for f in index.html index_mobile.html obrigado.html favicon.ico og-image.jpg robots.txt sitemap.xml; do
             test -s "dist/$f" || { echo "::error::dist/$f ausente ou vazio"; exit 1; }
           done
           for f in bricolage-grotesque-latin figtree-latin dm-mono-400-latin dm-mono-500-latin; do
@@ -50,6 +50,8 @@ jobs:
           cmp dist/index.html dist/index_mobile.html   # as duas versões precisam ser idênticas
           grep -q '</html>' dist/index.html
           grep -q 'G-MVN4SEZB4J' dist/index.html
+          grep -q 'G-MVN4SEZB4J' dist/obrigado.html
+          grep -q 'generate_lead' dist/obrigado.html
           for s in servicos clientes setores como faq triagem contato; do
             test "$(grep -o "id=\"$s\"" dist/index.html | wc -l)" = "1" || { echo "::error::seção $s ausente ou duplicada"; exit 1; }
           done
@@ -91,7 +93,7 @@ jobs:
         if: steps.seg.outputs.pronto == 'sim'
         run: |
           set -euo pipefail
-          lftp -c "set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put index_mobile.html; put index.html; bye"
+          lftp -c "set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $FTP_VERIFY_CERT; set net:max-retries 2; open -u '$FTP_USERNAME','$FTP_PASSWORD' 'ftp://$FTP_SERVER'; cd '$FTP_DIR'; lcd dist; mirror -R fonts fonts; put og-image.jpg; put favicon.ico; put robots.txt; put sitemap.xml; put obrigado.html; put index_mobile.html; put index.html; bye"
 
       - name: Conferir o site no ar
         if: steps.seg.outputs.pronto == 'sim'
@@ -100,7 +102,7 @@ jobs:
           # o servidor tem cache: tenta por até ~3 minutos
           for i in $(seq 1 12); do
             # baixa para arquivo (curl | grep -q quebra com pipefail: grep fecha o cano e o curl falha)
-            if curl -fsS -o /dev/null "$SITE_URL/fonts/figtree-latin.woff2" && curl -fsS -H 'Cache-Control: no-cache' -o live.html "$SITE_URL/?v=$RANDOM$i" && cmp -s live.html dist/index.html; then echo "Site no ar idêntico ao que foi enviado."; exit 0; fi
+            if curl -fsS -o /dev/null "$SITE_URL/fonts/figtree-latin.woff2" && curl -fsS -H 'Cache-Control: no-cache' -o live.html "$SITE_URL/?v=$RANDOM$i" && cmp -s live.html dist/index.html && curl -fsS -H 'Cache-Control: no-cache' -o live-obrigado.html "$SITE_URL/obrigado.html?v=$RANDOM$i" && cmp -s live-obrigado.html dist/obrigado.html; then echo "Site e página de obrigado no ar idênticos ao que foi enviado."; exit 0; fi
             sleep 15
           done
           echo "::error::O site no ar ainda não mostra a versão nova (pode ser cache do servidor). Confira no navegador; se estiver errado, restaure o backup do artefato."
