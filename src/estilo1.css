@@ -242,3 +242,21 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 @media (prefers-reduced-motion:reduce){[data-fx] *,[data-fx] *::before,[data-fx] *::after{animation:none!important;transition:none!important}[data-fx~="a"] .rv:not(.in){opacity:1;translate:none}[data-fx~="b"] .topo path{stroke-dashoffset:0}}
 
+
+/* pedido de avaliação (abaixo da triagem) */
+.lead-box{border-top:1.5px dashed var(--line);padding:28px 24px 30px;display:grid;gap:14px}
+.ficha form.lead-box{border-right:0;gap:14px}
+.lead-box h3{font-size:1.35rem;font-weight:700}
+.lead-box p{color:var(--muted);margin:0}
+.lead-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.lead-grid label{display:grid;gap:5px;font-weight:500;font-size:.92rem;min-width:0}
+.lead-grid .inteiro{grid-column:1/-1}
+.lead-grid input,.lead-grid textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.lead-grid input:focus-visible,.lead-grid textarea:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.lead-ok{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted)}
+.lead-ok input{margin-top:3px;width:18px;height:18px;flex-shrink:0}
+.lead-box .btn{justify-self:start;cursor:pointer;border:0;font:inherit;font-weight:700}
+.lead-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.lead-aviso:empty{display:none}
+.lead-aviso.erro{color:#B3261E}
+.lead-aviso.ok{color:var(--green);font-weight:600}
